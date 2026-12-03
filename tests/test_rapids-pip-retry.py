@@ -20,6 +20,12 @@ READ_TIMEOUT_OUTPUT = (
     "pip._vendor.urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='pypi.org', port=443): Read timed out."
 )
 
+CONNECTION_TIMEOUT_OUTPUT = (
+    "error: connection-timeout\n"
+    "× Unable to fetch https://pypi.org/simple/pkg/\n"
+    "╰─> pypi.org didn't respond within 15 seconds"
+)
+
 
 def run_rapids_pip_retry(fail_output, fail_times):
     with tempfile.TemporaryDirectory() as d:
@@ -54,6 +60,13 @@ def test_retries_on_read_timeout_error():
     assert process.returncode == 0
     assert calls == 2
     assert "Retrying, found 'ReadTimeoutError' in output..." in process.stderr
+
+
+def test_retries_on_connection_timeout_error():
+    process, calls = run_rapids_pip_retry(CONNECTION_TIMEOUT_OUTPUT, fail_times=1)
+    assert process.returncode == 0
+    assert calls == 2
+    assert "Retrying, found 'error: connection-timeout' in output..." in process.stderr
 
 
 def test_gives_up_after_max_retries_on_read_timeout_error():

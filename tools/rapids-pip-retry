@@ -75,6 +75,9 @@ function runPip {
         if grep -q -E 'error.*incomplete\-download' "${outfile}"; then
             retryingMsg="Retrying, found 'error: incomplete-download' in output..."
             needToRetry=1
+        elif grep -q -E 'error.*connection\-timeout' "${outfile}"; then
+            retryingMsg="Retrying, found 'error: connection-timeout' in output..."
+            needToRetry=1
         elif grep -q 'THESE PACKAGES DO NOT MATCH THE HASHES' "${outfile}"; then
             retryingMsg="Retrying, found Hash Mismatch Error in output..."
             needToRetry=1
@@ -84,6 +87,7 @@ function runPip {
         else
             rapids-echo-stderr "Exiting, no retryable ${RAPIDS_PIP_EXE} errors detected: \
 error: incomplete-download, \
+error: connection-timeout, \
 THESE PACKAGES DO NOT MATCH THE HASHES, \
 ReadTimeoutError"
         fi
